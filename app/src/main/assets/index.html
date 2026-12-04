@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free Flow Hub</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6a737d;--bd:#d9dee3;--ac:#1565c0;--ok:#2e7d32;--wa:#e65100;--er:#c62828;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1e2329;--tx:#e8eaed;--mu:#9aa4ae;--bd:#333b44;--ac:#64a8ff;--ok:#66bb6a;--wa:#ffa726;--er:#ef5350;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1e2329;--tx:#e8eaed;--mu:#9aa4ae;--bd:#333b44;--ac:#64a8ff;--ok:#66bb6a;--wa:#ffa726;--er:#ef5350;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:6px 0 10px}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;padding:10px 4px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font-size:15px}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px}
+input,select{width:100%;box-sizing:border-box;padding:9px;margin:4px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
+button.b,a.b{display:inline-block;padding:8px 12px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:#fff;text-decoration:none;font-size:14px;margin:4px 4px 0 0}
+button.s,a.s{background:transparent;color:var(--ac)}
+button.d{background:transparent;color:var(--er);border-color:var(--er)}
+.mu{color:var(--mu);font-size:13px}
+.t{display:flex;justify-content:space-between;gap:8px}
+.tag{font-weight:600}.ok{color:var(--ok)}.wa{color:var(--wa)}.er{color:var(--er)}
+</style></head><body><main>
+<h1>Free Flow Hub</h1>
+<nav><button id="n0">Transiti</button><button id="n1">Tratte</button><button id="n2">Targhe</button><button id="n3">Riepilogo</button></nav>
+<div id="v"></div>
+<p class="mu">Promemoria personale: non sostituisce i portali ufficiali e non effettua pagamenti. Verifica sempre importi e scadenze sul sito del gestore.</p>
+</main>
+<script>
+const DEF=[
+{id:"a33",n:"A33 Asti-Cuneo",g:"Autostrada Asti-Cuneo",u:""},
+{id:"a36",n:"A36 Pedemontana Lombarda",g:"Autostrada Pedemontana Lombarda",u:""},
+{id:"a59",n:"A59 Tangenziale di Como",g:"Pedemontana Lombarda",u:""},
+{id:"a60",n:"A60 Tangenziale di Varese",g:"Pedemontana Lombarda",u:""},
+{id:"cm",n:"Corda Molle (Ospitaletto-Montichiari)",g:"Raccordo Ospitaletto-Montichiari",u:""}];
+const STOPS={a33:["Bra-Marene","Cherasco","Alba Ovest","Roddi","Castagnito (Tangenziale di Alba)","Govone","Costigliole Govone","Isola d'Asti","SP456 del Turchino","Rocca Schiavino (SS231 Asti)"],a36:["Cassano Magnago (interconn. A8)","Solbiate Olona","Mozzate","Cislago","Lomazzo (interconn. A9)","Lazzate","Lentate sul Seveso"],a59:["Villa Guardia","Interconnessione A9 (Grandate)","Acquanegra"],a60:["Interconnessione A8","Gazzada-Morazzone","Vedano Olona","Varese"],cm:["Inizio competenza","Ospitaletto Sud","Svincolo BreBeMi A35","Travagliato","Lograto","Azzano","Flero","Poncarale","Borgosatollo","Montichiari Aeroporto","Fine competenza"]};
+const TAR={};(function(){const A="a33|",C="Castagnito (Tangenziale di Alba)",R="Rocca Schiavino (SS231 Asti)",T="SP456 del Turchino",I="Isola d'Asti",K="Costigliole Govone",G="Govone",B="Bra-Marene",H="Cherasco",O="Alba Ovest",D="Roddi";
+[[R,T,"0,00"],[R,I,"0,00"],[T,I,"0,00"],[R,K,"1,24"],[R,C,"2,73"],[T,K,"0,82"],[T,C,"2,31"],[I,K,"0,82"],[I,C,"2,31"],[K,C,"1,54"],[G,C,"1,11"],[D,O,"0,50"],[D,H,"1,71"],[D,B,"2,01"],[O,H,"1,36"],[O,B,"1,66"],[H,B,"0,72"]].forEach(([a,b,v])=>{TAR[A+a+"|"+b]=v})})();
+(function(){const N=["Inizio competenza","Ospitaletto Sud","Svincolo BreBeMi A35","Travagliato","Lograto","Azzano","Flero","Poncarale","Borgosatollo","Montichiari Aeroporto","Fine competenza"];
+const M=[[.17,.48,.71,1.01,1.47,1.76,2.31,2.60,3.23,3.39],[.31,.55,.84,1.30,1.60,2.15,2.43,3.06,3.22],[.24,.53,.99,1.29,1.83,2.12,2.75,2.91],[.30,.75,1.05,1.60,1.89,2.51,2.67],[.46,.76,1.30,1.59,2.22,2.38],[.30,.84,1.13,1.76,1.92],[.55,.84,1.46,1.62],[.29,.92,1.08],[.63,.79],[.16]];
+M.forEach((row,i)=>row.forEach((v,j)=>{TAR["cm|"+N[i]+"|"+N[i+1+j]]=v.toFixed(2).replace(".",",")}))})();
+const POS={a36:{"Cassano Magnago (interconn. A8)":0,"Solbiate Olona":2.027,"Mozzate":9.432,"Cislago":12.972,"Lomazzo (interconn. A9)":20.404,"Lazzate":26.261,"Lentate sul Seveso":30.186},a59:{"Villa Guardia":0,"Interconnessione A9 (Grandate)":1.149,"Acquanegra":4.305},a60:{"Interconnessione A8":0,"Vedano Olona":7.032}};
+const SEG={a36:[[0,20.404,0.13521],[20.404,31,0.15059]],a59:[[0,5,0.12906]],a60:[[0,8,0.12906]]};
+function dist(r,a,b){const p=POS[r];return p&&a in p&&b in p?Math.abs(p[a]-p[b]):0}
+function calc(r,a,b){const p=POS[r];if(!p||!(a in p)||!(b in p))return"";const lo=Math.min(p[a],p[b]),hi=Math.max(p[a],p[b]);let n=0;SEG[r].forEach(([s,e,t])=>{const o=Math.min(hi,e)-Math.max(lo,s);if(o>0)n+=o*t});return(Math.round(n*1.22*10)/10).toFixed(2).replace(".",",")}
+const PAY={a33:"https://a33ffpagaonline.astmservice.it/freeflow/",a36:"https://apl.pedemontana.com/jax-web/jawBridge/home.jsf",a59:"https://apl.pedemontana.com/jax-web/jawBridge/home.jsf",a60:"https://apl.pedemontana.com/jax-web/jawBridge/home.jsf",cm:"https://a21ffpagaonline.astmservice.it/freeflow"};
+const RATE={a33:0.1335};
+function km(x){const d=dist(x.r,x.en,x.ex);if(d)return d;const v=RATE[x.r],a=parseFloat(String(x.a||"").replace(",","."));return v&&a>0?a/v:0}
+function kmx(x){return dist(x.r,x.en,x.ex)>0}
+let S={plates:[],routes:DEF,tx:[]},tab=0,MF="";
+try{const r=localStorage.getItem("ffh");if(r)S=JSON.parse(r)}catch(e){}
+S.routes.forEach(r=>{r.s=STOPS[r.id]||[];if(!r.u)r.u=PAY[r.id]||""});
+function save(){try{localStorage.setItem("ffh",JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function dl(d){const e=new Date(d+"T00:00:00");e.setDate(e.getDate()+15);return e}
+function left(d){const t=new Date();t.setHours(0,0,0,0);return Math.round((dl(d)-t)/864e5)}
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+function cal(x){const r=S.routes.find(q=>q.id===x.r)||{n:"tratta"};const d=dl(x.d),e=new Date(d);e.setDate(e.getDate()+1);
+return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Paga pedaggio free flow "+r.n+" ("+x.p+")")+"&dates="+ymd(d)+"/"+ymd(e)+"&details="+encodeURIComponent("Scadenza 15 giorni dal transito del "+x.d)}
+function render(){
+[0,1,2,3].forEach(i=>$("n"+i).className=i===tab?"on":"");
+let h="";
+if(tab===0){
+ h+=`<div class="c"><b>Nuovo transito</b>
+ <select id="xp">${S.plates.map(p=>`<option>${esc(p)}</option>`).join("")}</select>
+ <select id="xr" onchange="fill()">${S.routes.map(r=>`<option value="${r.id}">${esc(r.n)}</option>`).join("")}</select>
+ <div class="mu">Ingresso</div><select id="xi" onchange="oth()"></select><input id="xi2" placeholder="Scrivi l'ingresso" style="display:none">
+ <div class="mu">Uscita</div><select id="xo" onchange="oth()"></select><input id="xo2" placeholder="Scrivi l'uscita" style="display:none">
+ <input id="xd" type="date" value="${today()}">
+ <input id="xa" placeholder="Importo € (facoltativo)" inputmode="decimal">
+ <a id="xl" class="b s" target="_blank" rel="noopener" href="#">Apri sito di pagamento</a>
+ <button class="b" onclick="addTx()">Aggiungi</button>
+ ${S.plates.length?"":'<div class="mu">Aggiungi prima una targa nella scheda Targhe.</div>'}</div>`;
+ const L=[...S.tx].sort((a,b)=>(a.paid-b.paid)||dl(a.d)-dl(b.d));
+ const tot=S.tx.filter(x=>!x.paid&&x.a).reduce((s,x)=>s+(parseFloat(String(x.a).replace(",","."))||0),0);
+ h+=tot?`<div class="c"><b>Da pagare: ${tot.toFixed(2).replace(".",",")} €</b> <span class="mu">(transiti non pagati con importo)</span></div>`:"";
+ h+=L.length?L.map(x=>{const r=S.routes.find(q=>q.id===x.r)||{n:"?"},l=left(x.d);
+  const st=x.paid?`<span class="tag ok">Pagato</span>`:l<0?`<span class="tag er">Scaduto da ${-l} g</span>`:`<span class="tag ${l<=3?"wa":""}">${l===0?"Scade oggi":"Mancano "+l+" g"}</span>`;
+  return `<div class="c"><div class="t"><b>${esc(r.n)}</b>${st}</div>
+  ${x.en||x.ex?`<div>${esc(x.en||"?")} → ${esc(x.ex||"?")}</div>`:""}
+  <div class="mu">${esc(x.p)} · ${x.d}${x.a?" · "+esc(x.a)+" €":""}${km(x)?" · "+(kmx(x)?"":"≈ ")+km(x).toFixed(1).replace(".",",")+" km":""}</div>
+  <div class="mu">Scadenza: ${dl(x.d).toLocaleDateString("it-IT")}</div>
+  ${x.paid?"":`<button class="b" onclick="pay(${x.i})">Segna pagato</button><a class="b s" target="_blank" rel="noopener" href="${cal(x)}">Promemoria calendario</a>`}
+  ${r.u?`<a class="b s" target="_blank" rel="noopener" href="${esc(r.u)}">Apri portale</a>`:""}
+  <button class="b d" onclick="delTx(${x.i})">Elimina</button></div>`}).join(""):`<div class="mu">Nessun transito registrato.</div>`;
+}
+if(tab===1){
+ h+=`<p class="mu">Incolla per ogni tratta il link del portale di pagamento del gestore. Con “Cerca portale” lo trovi su Google.</p>`;
+ h+=S.routes.map((r,i)=>`<div class="c"><b>${esc(r.n)}</b>
+ <input value="${esc(r.u)}" placeholder="https://… portale pagamento" onchange="setU(${i},this.value)">
+ ${r.u?`<a class="b" target="_blank" rel="noopener" href="${esc(r.u)}">Apri portale</a>`:""}
+ <a class="b s" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent("pagamento pedaggio free flow "+r.n)}">Cerca portale</a></div>`).join("");
+}
+if(tab===2){
+ h+=`<div class="c"><b>Aggiungi targa</b><input id="np" placeholder="AB123CD" autocapitalize="characters"><button class="b" onclick="addP()">Aggiungi</button></div>`;
+ h+=S.plates.map((p,i)=>`<div class="c t"><b>${esc(p)}</b><button class="b d" onclick="delP(${i})">Elimina</button></div>`).join("");
+}
+if(tab===3){
+ const mo=[...new Set(S.tx.map(x=>x.d.slice(0,7)))].sort().reverse();
+ const L=S.tx.filter(x=>!MF||x.d.startsWith(MF));
+ const n=x=>parseFloat(String(x.a||0).replace(",","."))||0,f=v=>v.toFixed(2).replace(".",",")+" €";
+ const sum=a=>a.reduce((s,x)=>s+n(x),0);
+ const grp=(k,lab)=>{const m={};L.forEach(x=>{const key=k(x);(m[key]=m[key]||[]).push(x)});return Object.entries(m).map(([key,a])=>`<div class="t"><span>${esc(lab(key))}</span><b>${a.length} · ${f(sum(a))}</b></div>`).join("")||`<div class="mu">—</div>`};
+ h+=`<div class="c"><select onchange="MF=this.value;render()"><option value="">Tutti i periodi</option>${mo.map(m=>`<option value="${m}"${m===MF?" selected":""}>${m}</option>`).join("")}</select></div>`;
+ h+=`<div class="c"><div class="t"><span>Totale</span><b>${f(sum(L))}</b></div><div class="t"><span class="ok">Pagato</span><b>${f(sum(L.filter(x=>x.paid)))}</b></div><div class="t"><span class="er">Da pagare</span><b>${f(sum(L.filter(x=>!x.paid)))}</b></div><div class="mu">≈ ${L.reduce((s,x)=>s+km(x),0).toFixed(1).replace(".",",")} km tariffati · ${L.length} transiti${L.some(x=>!x.a)?" · alcuni senza importo":""}</div></div>`;
+ h+=`<div class="c"><b>Per tratta</b>${grp(x=>x.r,k=>(S.routes.find(q=>q.id===k)||{n:k}).n)}</div>`;
+ h+=`<div class="c"><b>Per targa</b>${grp(x=>x.p,k=>k)}</div>`;
+}
+$("v").innerHTML=h;if(tab===0)fill()}
+function fill(){const r=S.routes.find(q=>q.id===$("xr").value)||{s:[]};const l=$("xl");if(l)l.href=r.u||"#";
+["xi","xo"].forEach(k=>{const e=$(k);if(!e)return;e.innerHTML=`<option value="">— scegli —</option>`+r.s.map(s=>`<option>${esc(s)}</option>`).join("")+`<option value="__">Altro…</option>`;$(k+"2").style.display="none"})}
+function oth(){["xi","xo"].forEach(k=>$(k+"2").style.display=$(k).value==="__"?"block":"none");pre()}
+function pre(){const r=$("xr").value,a=val("xi"),b=val("xo");if(!a||!b)return;const m=[...S.tx].reverse().find(x=>x.r===r&&x.en===a&&x.ex===b&&x.a);const t=TAR[r+"|"+a+"|"+b]||TAR[r+"|"+b+"|"+a]||calc(r,a,b);if(t)$("xa").value=t;else if(m)$("xa").value=m.a}
+function val(k){const v=$(k).value;return v==="__"?$(k+"2").value.trim():v}
+function addTx(){const p=$("xp").value;if(!p)return;S.tx.push({i:Date.now(),p,r:$("xr").value,d:$("xd").value||today(),a:$("xa").value.trim(),en:val("xi"),ex:val("xo"),paid:false});save();render()}
+function pay(i){const x=S.tx.find(q=>q.i===i);if(x)x.paid=true;save();render()}
+function delTx(i){S.tx=S.tx.filter(q=>q.i!==i);save();render()}
+function setU(i,v){v=v.trim();if(v&&!/^https?:\/\//i.test(v))v="https://"+v;S.routes[i].u=v;save();render()}
+function addP(){const v=$("np").value.trim().toUpperCase();if(v&&!S.plates.includes(v)){S.plates.push(v);save()}render()}
+function delP(i){S.plates.splice(i,1);save();render()}
+[0,1,2,3].forEach(i=>$("n"+i).onclick=()=>{tab=i;render()});
+render();
+</script></body></html>
